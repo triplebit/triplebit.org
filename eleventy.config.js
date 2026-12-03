@@ -27,6 +27,37 @@ const unique = (id, ids) => {
   return id;
 };
 
+// GitHub's alerts: a blockquote whose first line is [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or [!CAUTION] (in any
+// case, alone on that line) gets class="alert alert-<type>", and the marker becomes a title paragraph with GitHub's
+// label. Any other blockquote is left alone. It runs before markdown-it parses the inline text, so it only edits the
+// paragraph's source. Exported for tools/check-alerts.mjs.
+const alertLabels = { note: "Note", tip: "Tip", important: "Important", warning: "Warning", caution: "Caution" };
+export const alerts = (state) => {
+  const t = state.tokens;
+  for (let i = 0; i < t.length - 2; i++) {
+    if (t[i].type !== "blockquote_open" || t[i + 1].type !== "paragraph_open") continue;
+    const m = t[i + 2].content.match(/^\[!(note|tip|important|warning|caution)\][ \t]*(?:\n|$)/i);
+    if (!m) continue;
+    const type = m[1].toLowerCase();
+    t[i].attrJoin("class", `alert alert-${type}`);
+    const rest = t[i + 2].content.slice(m[0].length);
+    if (!rest) {
+      // The body starts in a later paragraph: this one becomes the title.
+      t[i + 1].attrJoin("class", "alert-title");
+      t[i + 2].content = alertLabels[type];
+      continue;
+    }
+    t[i + 2].content = rest;
+    const open = new state.Token("paragraph_open", "p", 1), inline = new state.Token("inline", "", 0);
+    const close = new state.Token("paragraph_close", "p", -1);
+    open.block = close.block = true;
+    open.attrSet("class", "alert-title");
+    inline.content = alertLabels[type];
+    inline.children = [];
+    t.splice(i + 1, 0, open, inline, close);
+  }
+};
+
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("docs/assets");
   for (const font of fonts) {
@@ -81,7 +112,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("navUrls", (nav) =>
     nav.flatMap((s) => [s.url, ...navPages(s).filter((p) => !p.external).map((p) => p.url)]));
   // The nav section a page belongs to, if any.
-  eleventyConfig.addFilter("section", (nav, url) => nav.find((s) => s.url === url || navPages(s).some((p) => p.url === url)));
+  // A page under a section's own URL (a post under /blog/) belongs to that section; About's "/" is every page, so not it.
+  eleventyConfig.addFilter("section", (nav, url) => nav.find((s) => s.url === url || (s.url !== "/" && url.startsWith(s.url))
+    || navPages(s).some((p) => p.url === url)));
   // How many grid rows a section spans on phones, where sections pack two across (see "Phones: sections pack" in
   // site.css). A group label right under the heading is shorter than one after other links, which has more space
   // above it. A label long enough to wrap in a column about 150px wide ("Monero Remote Node") needs more room. The
@@ -108,6 +141,7 @@ export default function (eleventyConfig) {
     // does not touch.
     const escape = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     md.renderer.rules.text = (tokens, i) => escape(tokens[i].content);
+    md.core.ruler.before("inline", "alerts", alerts);
 
     // Heading ids as MkDocs made them (see slugify above). The text is the heading's rendered text without markup.
     md.core.ruler.push("heading_ids", (state) => {

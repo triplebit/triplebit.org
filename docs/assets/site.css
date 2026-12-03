@@ -15,12 +15,13 @@
      dark on the dark one), the focus ring and list markers (cyan where it has
      contrast), highlighted text, the footer (black in the light theme and white in the dark one: its background, rule,
      text, small print and links, group labels, focus ring, and the footer mark, which is the opposite of the footer), the surface behind pictures made for a white page (white in the
-     dark theme), and the network map (land dots and the three kinds of pin). The theme-color meta tags in base.njk
+     dark theme), the network map (land dots and the three kinds of pin), and the cyan of Note and Tip alerts in posts
+     (4.9:1 on the light page). The theme-color meta tags in base.njk
      repeat --band. */
   --band: #000000; --band-text: #ffffff; --band-mark: #ffffff; --band-line: transparent; --band-focus: #00ffff; --band-panel-line: #3a3a3a; --on-accent: #ffffff;
   --light-bg: #ffffff; --light-text: #cc0000; --light-hover: #ffe8e8; --light-shadow: none;
   --outline-hover: #ffe8e8; --accent-shadow: 0 8px 22px rgb(204 0 0 / .26); --accent-shadow-hover: 0 12px 28px rgb(204 0 0 / .34);
-  --focus: #008b8b; --marker: #008b8b; --highlight: #fff3a3;
+  --focus: #008b8b; --marker: #008b8b; --highlight: #fff3a3; --teal-ink: #007a80;
   --footer-bg: #000000; --footer-line: transparent; --footer-text: #ffffff; --footer-muted: #b5b5b8; --footer-faint: #8e8e93;
   --footer-focus: #00ffff;
   --logo-back: #ffffff; --logo-front: #000000; --picture-surface: transparent;
@@ -32,7 +33,7 @@
     --page: #131313; --surface: #1f1f21; --subtle: #2a2a2d; --text: #f4f4f4; --muted: #b5b5b8;
     --line: #2c2c30; --ink: #ff6b6b;
     --outline-hover: #3a1517; --accent-shadow: 0 8px 22px rgb(0 0 0 / .55); --accent-shadow-hover: 0 12px 28px rgb(0 0 0 / .7);
-    --focus: #00ffff; --marker: #00ffff; --highlight: #5c4d00;
+    --focus: #00ffff; --marker: #00ffff; --highlight: #5c4d00; --teal-ink: #00ffff;
     --footer-bg: #ffffff; --footer-text: #111111; --footer-muted: #4d4d52; --footer-faint: #6b6b70; --footer-focus: #007a80;
     --logo-back: #000000; --logo-front: #ffffff; --picture-surface: #ffffff;
     --map-land: #6a4349; --pin-core: #ff4d4d; --pin-edge: #00e5ff; --pin-soon: #8f8f8f;
@@ -109,6 +110,8 @@ h3 { font-size: 1.2rem; letter-spacing: -.012em; line-height: 1.25; }
 .nav .lockup { --mark: 36px; align-items: baseline; font-size: calc(var(--mark) * 22 / 64 / .7); font-weight: 900; font-style: italic;
   letter-spacing: 0; line-height: 1; text-transform: uppercase; }
 .nav .lockup svg { display: inline-block; width: calc(var(--mark) * 44 / 64); height: var(--mark); vertical-align: calc(var(--mark) * -21 / 64); }
+/* The word sits right against the mark (the owner's adjustment, 2026-12-03): the mark's slant leaves air beside it. */
+.nav .lockup span:last-child { margin: -10px; }
 .tb-band { fill: var(--band-mark); }
 /* The section a page belongs to, marked quietly in the header. */
 .nav a[aria-current]:not(.lockup):not(.button) { opacity: 1; text-decoration: underline; text-decoration-color: var(--band-focus);
@@ -196,10 +199,12 @@ footer .lockup span a { color: inherit; text-decoration: none; }
 /* TRIPLEBIT. Larvatus's footer is one row (lockup, nav, small print) on the page's color; this one is black in the
    light theme and white in the dark theme, in columns, by the owner's choice (2026-11-24), so Larvatus's footer .wrap, footer nav and footer p rules are left out.
    On desktop widths the lockup keeps exactly the place it has on Larvatus: top left of .wrap, under the same padding.
-   Beside it, a column per nav section; the columns fill the space and wrap onto further rows, so more sections need no
-   change here. On a phone the sections come first, two across, and the brand column (lockup, small print, seal) goes
-   full width below them (order; the markup stays brand first), also by the owner's choice (2026-11-24). */
+   Beside it, a column per nav section, three across, with later sections under the third (see below). On a phone the
+   sections come first, two across, and the brand column (lockup, small print, seal) goes full width below them (order; the markup stays brand first), also by the owner's choice (2026-11-24). */
 footer { background: var(--footer-bg); }
+/* On a page shorter than the window the footer sits at the window's bottom, not partway up it. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+footer { margin-top: auto; }
 footer .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 48px; align-items: start; }
 footer .brand p { margin-top: 16px; max-width: 26em; }
 footer .seal { display: inline-block; margin-top: 20px; }
@@ -213,9 +218,10 @@ footer :focus-visible { outline-color: var(--footer-focus); }
 /* A group's label: plain text, smaller and fainter than the links, with a little space above. */
 footer .group { margin: 20px 0 4px; color: var(--footer-faint); font-size: .78rem; font-weight: 600; letter-spacing: .01em; line-height: 1.2; }
 footer h2 + .group { margin-top: 0; }
-@media (max-width: 760px) {
-  footer .brand { order: 1; }
-  /* Phones: sections pack, as in the menu (see there). A row is 15px: a link (24px and its 6px gap) is two. */
+@media (max-width: 760px) { footer .brand { order: 1; } }
+/* Phones, and widths where only two section columns fit beside the brand: sections pack, as in the menu (see there),
+   so Projects and then Blog sit under About. A row is 15px: a link (24px and its 6px gap) is two. */
+@media (max-width: 919px) {
   footer nav { grid-auto-rows: 15px; row-gap: 0; margin-bottom: -30px; }
   footer nav > div { grid-row: span var(--rows); }
   /* The heading and each link are 24px with 6px above, two rows each. A group label is 16px with 25px above and 4px
@@ -233,11 +239,18 @@ footer h2 a { color: inherit; }
 footer nav h2 a[aria-current] { color: inherit; text-decoration: underline; }
 footer nav h2 a:hover { color: inherit; }
 /* Desktop: the brand column is as wide as the small print on one line, and the sections are a compact group of columns
-   at the right, each as wide as its longest label, wrapping onto further rows when there are more than fit. */
+   at the right, each as wide as its longest label. Where three fit beside the brand (About, Services and Projects take
+   about 450px), sections after the third go under it: the first two span both rows, and the second row is 1fr, so the
+   first row is as tall as the third section alone. Below that, two columns, packed as on phones, with a narrower gap so
+   they fit at 761px. A new section or a longer label may need these widths looked at again. */
 @media (min-width: 761px) {
   footer .wrap { grid-template-columns: max-content minmax(0, 1fr); }
   footer .brand p { max-width: none; white-space: nowrap; }
-  footer nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 28px 56px; }
+  footer nav { grid-template-columns: repeat(2, max-content); justify-content: end; }
+}
+@media (min-width: 920px) {
+  footer nav { grid-template-columns: repeat(3, max-content); grid-template-rows: auto 1fr; gap: 28px 56px; }
+  footer nav > div:nth-child(-n+2) { grid-row: span 2; }
 }
 
 /* SHARED. The title band and the page text. */
@@ -275,6 +288,28 @@ footer nav h2 a:hover { color: inherit; }
 .prose .friends { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px 36px; margin: 24px 0;
   padding: 24px; border-radius: 16px; background: var(--picture-surface); }
 .prose .friends img { width: auto; height: 3.25rem; }
+/* Code blocks keep their tabs at four spaces. */
+.prose pre { tab-size: 4; }
+/* Tables scroll sideways inside themselves on a phone, never the page. */
+.prose table { display: block; overflow-x: auto; margin: 20px 0; border-collapse: collapse; font-size: .92rem; }
+.prose th, .prose td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.prose th { font-weight: 600; }
+
+/* TRIPLEBIT. Blog posts. A quotation has a rule at its left. An alert (GitHub's > [!NOTE] and the like, see
+   eleventy.config.js) has the rule and its title in its type's color, cyan for Note and Tip, the text color for
+   Important, and red for Warning and Caution; its text is the page's. */
+.prose blockquote { margin: 20px 0; padding: 2px 0 2px 18px; border-left: 3px solid var(--muted); }
+.prose blockquote > :first-child { margin-top: 0; }
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose .alert { --alert: var(--teal-ink); border-left-color: var(--alert); }
+.prose .alert-important { --alert: var(--text); }
+.prose .alert-warning, .prose .alert-caution { --alert: var(--ink); }
+.prose .alert-title { margin-bottom: 0; color: var(--alert); font-weight: 700; }
+.prose .alert-title + p { margin-top: 4px; }
+/* The index at /blog/: a post's title, with its date and author under it. */
+.prose .posts { padding: 0; list-style: none; }
+.prose .posts li { margin: 0 0 20px; }
+.prose .posts .date { display: block; color: var(--muted); font-size: .9rem; }
 
 /* TRIPLEBIT. The projects page: a card per project, shaped like the donation card at the foot of the Larvatus home
    page (its .give .band: radius, padding, heading and text sizes, the light button), in the project's own colors with

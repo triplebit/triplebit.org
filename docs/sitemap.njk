@@ -3,9 +3,13 @@ permalink: /sitemap.xml
 eleventyExcludeFromCollections: true
 ---
 <?xml version="1.0" encoding="UTF-8"?>
-{#- Every page of this site in the nav, which is every page but 404.html; links to other sites are left out. #}
+{#- Every page of this site in the nav, then every blog post: every page but 404.html. Links to other sites are left
+    out. #}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {%- for url in nav | navUrls %}
   <url><loc>https://www.triplebit.org{{ url }}</loc></url>
+{%- endfor %}
+{%- for post in collections.posts %}
+  <url><loc>https://www.triplebit.org{{ post.url }}</loc></url>
 {%- endfor %}
 </urlset>

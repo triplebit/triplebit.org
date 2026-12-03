@@ -42,5 +42,10 @@
     "items": [
       { "label": "Larvatus", "url": "https://larvat.us" }
     ]
+  },
+  {
+    "label": "Blog",
+    "url": "/blog/",
+    "items": []
   }
 ]

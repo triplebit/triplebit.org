@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "eleventy",
-    "start": "eleventy --serve --port=8766"
+    "start": "eleventy --serve --port=8766",
+    "test": "node tools/check-alerts.mjs"
   },
   "engines": {
     "node": ">=22"
