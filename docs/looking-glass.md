@@ -1,7 +1,6 @@
 ---
 layout: base.njk
 title: Looking Glass
-description: "Triplebit: A Minnesota, USA-based nonprofit internet service provider promoting privacy and human rights worldwide."
 ---
 
 We provide a direct feed of our BGP routes to bgp.tools, where you can see a live list of our [current connections](https://bgp.tools/as/401332#connectivity) and submit queries to inspect our routes. We filter RPKI ROA Invalids on our router.

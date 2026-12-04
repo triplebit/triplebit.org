@@ -1,14 +1,12 @@
 ---
 layout: base.njk
-# The MkDocs page had no id on its heading, so this one has none either.
 titleAnchor: false
 title: Legal FAQ
-description: "Triplebit: A Minnesota, USA-based nonprofit internet service provider promoting privacy and human rights worldwide."
 ---
 
 ## What is Triplebit?
 
-Triplebit is a United States-based nonprofit corporation and transit internet service provider (ISP) based in Minneapolis, Minnesota. Our mission is to protect and uphold the rights to privacy, access to information, anonymity, and free speech. To further our mission, Triplebit operates high capacity Tor exit relays and other critical privacy infrastructure with direct peering to the [Midwest Internet Cooperative Exchange](https://micemn.net/index.html).
+Triplebit is a United States-based nonprofit corporation based in Dover, Delaware. Our mission is to protect and uphold the rights to privacy, access to information, anonymity, and free speech. As one part of furthering our mission, Triplebit operates high capacity Tor exit relays and other critical privacy infrastructure with direct peering to the [Midwest Internet Cooperative Exchange](https://micemn.net/index.html).
 
 ## What is Tor, and why does Triplebit run Tor Exit Routers?
 
@@ -39,8 +37,8 @@ Triplebit does not have subscribers or account holders and cannot identify the I
 
 We would be happy to answer any questions you have about our Tor exit routers that are not covered by this page. Please contact us at <abuse@triplebit.org>. If email is not an option, you may contact our director at the following mailing address:
 
-Triplebit  
-6417 Penn Ave S  
-STE 7-275  
-Minneapolis, MN 55423  
-United States  
+Triplebit Corporation
+8 The Green
+STE 15564
+Dover, DE 19901
+United States

@@ -3,7 +3,6 @@ layout: base.njk
 title: Services
 # The page was "What We Do"; its heading keeps that id so old #what-we-do links still land.
 titleId: what-we-do
-description: "Triplebit: A Minnesota, USA-based nonprofit internet service provider promoting privacy and human rights worldwide."
 ---
 
 Triplebit operates the following services as free/public-access utilities:

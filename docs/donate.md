@@ -1,7 +1,6 @@
 ---
 layout: base.njk
 title: Donate
-description: "Triplebit: A Minnesota, USA-based nonprofit internet service provider promoting privacy and human rights worldwide."
 ---
 
 Triplebit would not exist without the generosity of people, including the all-volunteer team behind the project. Grants and donations make up 100% of our income, and we would sincerely welcome your help.
