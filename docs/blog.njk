@@ -6,6 +6,6 @@ description: "Triplebit: A Minnesota, USA-based nonprofit internet service provi
 {#- Every post in docs/blog/, newest first. This page sits outside that folder so blog.11tydata.js does not apply. #}
 <ul class="posts">
 {%- for post in collections.posts | reverse %}
-  <li><a href="{{ (page.url | root) + post.url.slice(1) }}">{{ post.data.title }}</a><span class="date">{{ post.data.subtitle }}</span></li>
+  <li><a href="{{ (page.url | root) + post.url.slice(1) }}">{{ post.data.title }}</a> <span class="date">{{ post.data.subtitle }}</span></li>
 {%- endfor %}
 </ul>

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "eleventy",
     "start": "eleventy --serve --port=8766",
-    "test": "node tools/check-alerts.mjs"
+    "test": "node tools/check-alerts.mjs && node tools/check-markdown.mjs"
   },
   "engines": {
     "node": ">=22"

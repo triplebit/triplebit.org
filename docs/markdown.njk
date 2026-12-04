@@ -1,0 +1,17 @@
+---
+pagination:
+  data: collections.all
+  size: 1
+  alias: p
+permalink: "{{ p.url }}index.html.md"
+eleventyExcludeFromCollections: true
+---
+{#- A Markdown copy of every page, next to its index.html, for LLM agents (llms.txt points to them): the title, a
+    post's date line, and the body from the markdown filter in eleventy.config.js. -#}
+# {{ p.data.title | safe }}
+{%- if p.data.subtitle %}
+
+{{ p.data.subtitle | safe }}
+{%- endif %}
+
+{{ p | markdown | safe }}

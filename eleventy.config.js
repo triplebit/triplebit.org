@@ -58,6 +58,38 @@ export const alerts = (state) => {
   }
 };
 
+// A file from docs/, as an include fence names it (see the fence rule below).
+const readInclude = (path) => fs.readFileSync(new URL(`docs/${path.trim()}`, import.meta.url), "utf8");
+
+// Markdown source with each include fence replaced by a plain fence holding that file, for the pages' Markdown copies.
+// Exported for tools/check-markdown.mjs.
+export const expandIncludes = (src) =>
+  src.replace(/^```include (.+)\n[\s\S]*?^```$/gm, (m, path) => "```\n" + readInclude(path).trimEnd() + "\n```");
+
+// shortcut: only the simple HTML of the hand-written .njk pages (no tables, nested lists, ordered lists, pre blocks or
+// blockquotes), upgrade to a real converter such as turndown when a Nunjucks page needs one. Exported for
+// tools/check-markdown.mjs.
+const entities = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
+const attr = (attrs, name) => attrs.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] ?? "";
+export const htmlToMarkdown = (html) =>
+  html
+    .replace(/<svg\b[\s\S]*?<\/svg>/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/<img\b([^>]*)>/g, (m, a) => `![${attr(a, "alt")}](${attr(a, "src")})`)
+    .replace(/<a\b([^>]*)>(.*?)<\/a>/g, (m, a, text) => `[${text.trim()}](${attr(a, "href")})`)
+    .replace(/<h([2-4])\b[^>]*>(.*?)<\/h\1>/g, (m, n, text) => `\n\n${"#".repeat(n)} ${text.trim()}\n\n`)
+    .replace(/<\/?(?:strong|b)>/g, "**")
+    .replace(/<\/?(?:em|i)>/g, "*")
+    .replace(/<\/?code>/g, "`")
+    .replace(/<li\b[^>]*>/g, "\n- ")
+    .replace(/<br\s*\/?>/g, "\\\n")
+    .replace(/<\/?(?:p|div|section|ul|figure)\b[^>]*>/g, "\n\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m, e) => entities[e])
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("docs/assets");
   for (const font of fonts) {
@@ -67,10 +99,12 @@ export default function (eleventyConfig) {
   }
   // Files that keep the URLs they had on the MkDocs site: logos, documents and friends' logos under /public/ (from
   // MkDocs's theme/public/), page images under /images/, the IP geolocation feed, and the Tor relay well-known files
-  // (Tor Proposal 326), which the relay and bridge pages also show.
+  // (Tor Proposal 326), which the relay and bridge pages also show. Also robots.txt, which points crawlers to the
+  // sitemap.
   eleventyConfig.addPassthroughCopy("docs/public");
   eleventyConfig.addPassthroughCopy("docs/images");
   eleventyConfig.addPassthroughCopy("docs/geofeed.csv");
+  eleventyConfig.addPassthroughCopy("docs/robots.txt");
   eleventyConfig.addPassthroughCopy("docs/.well-known");
   // Rebuild when a fingerprint list changes, since the pages include them (see the fence rule below).
   eleventyConfig.addWatchTarget("docs/.well-known/");
@@ -131,6 +165,13 @@ export default function (eleventyConfig) {
   });
   // A pin of the home page's network map (from _data/locations.json) by its id.
   eleventyConfig.addFilter("pin", (pins, id) => pins.find((p) => p.id === id));
+  // A page's body as Markdown, for its copy at index.html.md (markdown.njk): a Markdown page's own source, or a
+  // Nunjucks page's HTML converted, from after its <h1> (the home page's lead sentence is in the band) to its </main>.
+  eleventyConfig.addFilter("markdown", (item) => {
+    if (item.inputPath.endsWith(".md")) return expandIncludes(item.rawInput.trim());
+    const html = item.templateContent, start = html.indexOf("</h1>"), end = html.indexOf("</main>");
+    return htmlToMarkdown(html.slice(start < 0 ? 0 : start + 5, end < 0 ? undefined : end));
+  });
 
   eleventyConfig.amendLibrary("md", (md) => {
     // Attributes after an element, in braces: classes ({.button}, {.float}, {.note}), image sizes and lazy loading,
@@ -162,8 +203,7 @@ export default function (eleventyConfig) {
     md.renderer.rules.fence = (tokens, i, options, env, self) => {
       const info = tokens[i].info.trim();
       if (!info.startsWith("include ")) return fence(tokens, i, options, env, self);
-      const file = fs.readFileSync(new URL(`docs/${info.slice(8).trim()}`, import.meta.url), "utf8");
-      return `<pre><code>${escape(file)}</code></pre>\n`;
+      return `<pre><code>${escape(readInclude(info.slice(8)))}</code></pre>\n`;
     };
   });
 

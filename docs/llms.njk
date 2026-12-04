@@ -1,0 +1,25 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+{#- The site for LLM agents (llmstxt.org): a section per nav section, its own page first, then its pages, linking to
+    their Markdown copies (markdown.njk); links to other sites keep their address. Blog posts are newest first. -#}
+# Triplebit
+
+> Triplebit is a 501(c)(3) nonprofit internet service provider (AS401332) that operates Tor relays and bridges, a Monero remote node, and other public privacy infrastructure.
+
+Every page of www.triplebit.org is also available as Markdown by appending `index.html.md` to its URL.
+{%- for s in nav %}
+
+## {{ s.label }}
+
+- [{{ s.label }}](https://www.triplebit.org{{ s.url }}index.html.md)
+{%- for p in s | navPages %}
+- [{{ p.label }}]({{ p.url if p.external else "https://www.triplebit.org" + p.url + "index.html.md" }})
+{%- endfor %}
+{%- if s.url == "/blog/" %}
+{%- for post in collections.posts | reverse %}
+- [{{ post.data.title | safe }}](https://www.triplebit.org{{ post.url }}index.html.md): {{ post.data.subtitle | safe }}
+{%- endfor %}
+{%- endif %}
+{%- endfor %}
