@@ -6,7 +6,6 @@ const day = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC
 export default {
   layout: "base.njk",
   tags: ["posts"],
-  description: "Triplebit: A Minnesota, USA-based nonprofit internet service provider promoting privacy and human rights worldwide.",
   eleventyComputed: {
     subtitle: (data) => {
       if (!data.title) throw new Error(`${data.page.inputPath} has no title in its front matter`);
