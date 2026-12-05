@@ -106,13 +106,15 @@
 {% block main %}
 <main class="wrap prose">
 {{ content | safe }}
-{#- A post's comments (comments: true in blog/blog.11tydata.js). The frame is the forum's embedded view of the topic
-    for this post's address (Discourse makes the topic the first time a post's frame is asked for), written as plain
-    HTML so it shows without JavaScript, at the fixed height in site.css with its own scrollbar.
+{#- A post's comments (comments: true in blog/blog.11tydata.js). This is Discourse's embedding in full app mode, as on
+    the forum's admin page under Embedding, with the script tag written out instead of added by a function: the
+    forum's javascripts/embed.js reads DiscourseEmbed and puts a frame in #discourse-comments showing the forum's topic
+    for this post's address, with the forum's own reply box. Discourse makes the topic the first time a post's frame is
+    asked for. dynamicHeight has the frame follow the height the forum's page reports, starting from embedHeight;
+    site.css caps it, and past the cap it scrolls inside itself.
 
-    The script is the site's only JavaScript (the owner's choice, 2026-12-04). It does what the forum's own
-    javascripts/embed.js does once the frame exists: the forum's page posts its height when it loads, and the top of a
-    reply when a link to one is followed, and only messages from the forum's origin are acted on.
+    These two scripts are the site's only JavaScript (the owner's choice, 2026-12-04). Without JavaScript the noscript
+    frame shows the forum's older read-only view of the same topic.
 
     The comments class on the section also matters to the forum: its importer (ruby-readability) drops elements whose
     class or id contains "comment", which should keep this heading out of the topic it builds from the post. That has
@@ -120,15 +122,18 @@
 {%- if comments %}
 <section class="comments">
   <h2 id="comments">Comments</h2>
-  <iframe src="https://forum.triplebit.org/embed/comments?embed_url={{ ("https://www.triplebit.org" + page.url) | urlencode }}" title="Comments" loading="lazy"></iframe>
+  <div id="discourse-comments"></div>
+  <noscript><iframe src="https://forum.triplebit.org/embed/comments?embed_url={{ ("https://www.triplebit.org" + page.url) | urlencode }}" title="Comments" loading="lazy"></iframe></noscript>
   <script>
-  addEventListener("message", (e) => {
-    const frame = document.querySelector(".comments iframe");
-    if (e.origin !== "https://forum.triplebit.org" || !e.data) return;
-    if (e.data.type === "discourse-resize" && e.data.height) frame.style.height = e.data.height + "px";
-    if (e.data.type === "discourse-scroll" && e.data.top) scrollTo(0, frame.getBoundingClientRect().top + scrollY + e.data.top);
-  });
+  DiscourseEmbed = {
+    discourseUrl: "https://forum.triplebit.org/",
+    discourseEmbedUrl: {{ ("https://www.triplebit.org" + page.url) | dump | safe }},
+    fullApp: true,
+    embedHeight: "320px",
+    dynamicHeight: true,
+  };
   </script>
+  <script async src="https://forum.triplebit.org/javascripts/embed.js"></script>
 </section>
 {% endif -%}
 </main>

@@ -310,11 +310,13 @@ footer nav h2 a:hover { color: inherit; }
 .prose .posts { padding: 0; list-style: none; }
 .prose .posts li { margin: 0 0 20px; }
 .prose .posts .date { display: block; color: var(--muted); font-size: .9rem; }
-/* The forum's comments under a post, in a frame (see base.njk). 480px is its height without JavaScript, where it
-   scrolls inside itself; the script in base.njk sets it to fit. The forum's page is made for a light page and has
-   no background of its own, so in the dark theme it sits on the white surface that pictures get. */
-.comments iframe { display: block; width: 100%; height: 480px; border: 0; border-radius: 12px; color-scheme: light;
-  background: var(--picture-surface); }
+/* The forum's comments under a post (see base.njk). The forum's embed.js writes the frame and sets its height to fit
+   the discussion; the cap keeps it within the screen, and past it the frame scrolls inside itself. The forum follows
+   the reader's system setting as this site does, with palettes set to this site's colors (DEVELOPMENT.md), so the frame
+   has no surface of its own. Without JavaScript the forum's read-only view shows instead; it is made for a light page
+   and has no background, so in the dark theme it sits on the white surface that pictures get. */
+.comments iframe { display: block; width: 100%; max-height: min(800px, 85vh); border: 0; }
+.comments noscript iframe { height: 480px; border-radius: 12px; color-scheme: light; background: var(--picture-surface); }
 
 /* TRIPLEBIT. The projects page: a card per project, shaped like the donation card at the foot of the Larvatus home
    page (its .give .band: radius, padding, heading and text sizes, the light button), in the project's own colors with
