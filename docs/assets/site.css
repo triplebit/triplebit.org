@@ -13,7 +13,7 @@
      it for a band as light as the page, its focus ring and current-link underline, and the border of its menus), text on the accent, the light
      button on the band (the Donate button), the outline button's hover (a tint of the red), the filled button's shadow (red-tinted on the light page, plain
      dark on the dark one), the focus ring and list markers (cyan where it has
-     contrast), highlighted text, the footer (black in the light theme and white in the dark one: its background, rule,
+     contrast), highlighted text, the footer (white in the light theme and black in the dark one: its background, rule,
      text, small print and links, group labels, focus ring, and the footer mark, which is the opposite of the footer), the surface behind pictures made for a white page (white in the
      dark theme), the network map (land dots and the three kinds of pin), and the cyan of Note and Tip alerts in posts
      (4.9:1 on the light page). The theme-color meta tags in base.njk
@@ -22,9 +22,9 @@
   --light-bg: #ffffff; --light-text: #cc0000; --light-hover: #ffe8e8; --light-shadow: none;
   --outline-hover: #ffe8e8; --accent-shadow: 0 8px 22px rgb(204 0 0 / .26); --accent-shadow-hover: 0 12px 28px rgb(204 0 0 / .34);
   --focus: #008b8b; --marker: #008b8b; --highlight: #fff3a3; --teal-ink: #007a80;
-  --footer-bg: #000000; --footer-line: transparent; --footer-text: #ffffff; --footer-muted: #b5b5b8; --footer-faint: #8e8e93;
-  --footer-focus: #00ffff;
-  --logo-back: #ffffff; --logo-front: #000000; --picture-surface: transparent;
+  --footer-bg: #ffffff; --footer-line: var(--line); --footer-text: #111111; --footer-muted: #4d4d52; --footer-faint: #6b6b70;
+  --footer-focus: #007a80;
+  --logo-back: #000000; --logo-front: #ffffff; --picture-surface: transparent;
   --map-land: #ecc3c3; --pin-core: #cc0000; --pin-edge: #00838f; --pin-soon: #8a8a8a;
   --wrap: 1200px;
 }
@@ -34,8 +34,8 @@
     --line: #2c2c30; --ink: #ff6b6b;
     --outline-hover: #3a1517; --accent-shadow: 0 8px 22px rgb(0 0 0 / .55); --accent-shadow-hover: 0 12px 28px rgb(0 0 0 / .7);
     --focus: #00ffff; --marker: #00ffff; --highlight: #5c4d00; --teal-ink: #00ffff;
-    --footer-bg: #ffffff; --footer-text: #111111; --footer-muted: #4d4d52; --footer-faint: #6b6b70; --footer-focus: #007a80;
-    --logo-back: #000000; --logo-front: #ffffff; --picture-surface: #ffffff;
+    --footer-bg: #000000; --footer-text: #ffffff; --footer-muted: #b5b5b8; --footer-faint: #8e8e93; --footer-focus: #00ffff;
+    --logo-back: #ffffff; --logo-front: #000000; --picture-surface: #ffffff;
     --map-land: #6a4349; --pin-core: #ff4d4d; --pin-edge: #00e5ff; --pin-soon: #8f8f8f;
   }
 }
@@ -187,7 +187,7 @@ footer .lockup { --mark: 2rem; align-items: baseline; color: var(--footer-text);
   font-style: italic; letter-spacing: 0; line-height: 1; }
 footer .lockup svg { display: inline-block; width: var(--mark); height: var(--mark); vertical-align: calc(var(--mark) * -21 / 64); }
 /* The footer lockup is Triplebit's mark, linked to its site, beside a line of text. On Larvatus the mark is white bars
-   on black, and black bars on white in the dark theme; on this site, whose footer is itself black or white, the mark is
+   on black, and black bars on white in the dark theme; on this site, whose footer is itself white or black, the mark is
    the opposite of the footer (the tokens). */
 .tb-back { fill: var(--logo-back); }
 .tb-front { fill: var(--logo-front); }
@@ -196,8 +196,8 @@ footer nav a:hover { color: var(--footer-text); text-decoration: underline; }
 /* TRIPLEBIT. Here the text beside the mark is the name, in capitals like the nav lockup. */
 footer .lockup span { text-transform: uppercase; }
 footer .lockup span a { color: inherit; text-decoration: none; }
-/* TRIPLEBIT. Larvatus's footer is one row (lockup, nav, small print) on the page's color; this one is black in the
-   light theme and white in the dark theme, in columns, by the owner's choice (2026-11-24), so Larvatus's footer .wrap, footer nav and footer p rules are left out.
+/* TRIPLEBIT. Larvatus's footer is one row (lockup, nav, small print) on the page's color; this one is white in the
+   light theme and black in the dark theme (the owner's choice, 2026-12-04; it was the other way round before), in columns, by the owner's choice (2026-11-24), so Larvatus's footer .wrap, footer nav and footer p rules are left out.
    On desktop widths the lockup keeps exactly the place it has on Larvatus: top left of .wrap, under the same padding.
    Beside it, a column per nav section, three across, with later sections under the third (see below). On a phone the
    sections come first, two across, and the brand column (lockup, small print, seal) goes full width below them (order; the markup stays brand first), also by the owner's choice (2026-11-24). */
