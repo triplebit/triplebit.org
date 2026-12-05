@@ -14,6 +14,13 @@
     "url": "/services/",
     "items": [
       {
+        "group": "Meta",
+        "items": [
+          { "label": "Triplebit ID", "url": "https://id.triplebit.org/" },
+          { "label": "Triplebit Forum", "url": "https://forum.triplebit.org/" }
+        ]
+      },
+      {
         "group": "Tor",
         "items": [
           { "label": "Tor Relays", "url": "/relays/" },
