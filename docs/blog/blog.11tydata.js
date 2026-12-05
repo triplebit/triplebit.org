@@ -1,11 +1,12 @@
 // Every post in docs/blog/: the layout, the posts collection (the index at /blog/ and sitemap.xml list it), the site
 // description, and the line under the title in the band, "December 3, 2026 · Jonah Aragon", from the post's date and
-// author.
+// author. Every post also gets the comments section in base.njk unless it sets comments: false.
 const day = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
 export default {
   layout: "base.njk",
   tags: ["posts"],
+  comments: true,
   eleventyComputed: {
     subtitle: (data) => {
       if (!data.title) throw new Error(`${data.page.inputPath} has no title in its front matter`);

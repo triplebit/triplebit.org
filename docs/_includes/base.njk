@@ -105,7 +105,33 @@
 
 {% block main %}
 <main class="wrap prose">
-{{ content | safe }}</main>
+{{ content | safe }}
+{#- A post's comments (comments: true in blog/blog.11tydata.js). The frame is the forum's embedded view of the topic
+    for this post's address (Discourse makes the topic the first time a post's frame is asked for), written as plain
+    HTML so it shows without JavaScript, at the fixed height in site.css with its own scrollbar.
+
+    The script is the site's only JavaScript (the owner's choice, 2026-12-04). It does what the forum's own
+    javascripts/embed.js does once the frame exists: the forum's page posts its height when it loads, and the top of a
+    reply when a link to one is followed, and only messages from the forum's origin are acted on.
+
+    The comments class on the section also matters to the forum: its importer (ruby-readability) drops elements whose
+    class or id contains "comment", which should keep this heading out of the topic it builds from the post. That has
+    not been checked against the live forum. #}
+{%- if comments %}
+<section class="comments">
+  <h2 id="comments">Comments</h2>
+  <iframe src="https://forum.triplebit.org/embed/comments?embed_url={{ ("https://www.triplebit.org" + page.url) | urlencode }}" title="Comments" loading="lazy"></iframe>
+  <script>
+  addEventListener("message", (e) => {
+    const frame = document.querySelector(".comments iframe");
+    if (e.origin !== "https://forum.triplebit.org" || !e.data) return;
+    if (e.data.type === "discourse-resize" && e.data.height) frame.style.height = e.data.height + "px";
+    if (e.data.type === "discourse-scroll" && e.data.top) scrollTo(0, frame.getBoundingClientRect().top + scrollY + e.data.top);
+  });
+  </script>
+</section>
+{% endif -%}
+</main>
 {% endblock %}
 
 <footer>
